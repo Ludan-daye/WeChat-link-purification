@@ -349,7 +349,7 @@ in the Software without restriction...
 
 - **GitHub Issues**: [问题反馈](https://github.com/Ludan-daye/WeChat-link-purification/issues)
 - **讨论区**: [GitHub Discussions](https://github.com/Ludan-daye/WeChat-link-purification/discussions)
-- **邮箱**: [project-email@example.com](mailto:project-email@example.com)
+- **邮箱**: Ludandaye@gmail.com
 
 ---
 
