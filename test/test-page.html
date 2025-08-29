@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>微信链接净化测试页面</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .test-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: #f9f9f9;
+        }
+        .test-link {
+            display: block;
+            margin: 10px 0;
+            padding: 10px;
+            background: white;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            text-decoration: none;
+            color: #0066cc;
+        }
+        .test-link:hover {
+            background: #f0f8ff;
+        }
+        .description {
+            color: #666;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+        .current-url {
+            background: #e8f5e8;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .current-url strong {
+            color: #006600;
+        }
+        .instructions {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #ffeaa7;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔧 微信链接净化扩展测试页面</h1>
+    
+    <div class="instructions">
+        <h3>📋 使用说明</h3>
+        <p>1. 确保已在浏览器中加载微信链接净化扩展</p>
+        <p>2. 打开浏览器开发者工具的 Console 面板查看净化日志</p>
+        <p>3. 点击下方测试链接，观察地址栏 URL 的变化</p>
+        <p>4. 注意：页面不会刷新，但地址栏应该显示净化后的 URL</p>
+    </div>
+
+    <div class="current-url">
+        <strong>当前页面 URL:</strong> <span id="currentUrl"></span>
+    </div>
+
+    <div class="test-section">
+        <h2>🧪 基础参数净化测试</h2>
+        <a href="https://example.com/article?id=123&scene=1&clicktime=1693456789&from=timeline&wx_header=1#wechat_redirect" class="test-link">
+            测试链接 1: 普通微信分享链接
+            <div class="description">应该移除: scene, clicktime, from, wx_header, #wechat_redirect</div>
+        </a>
+        
+        <a href="https://mp.weixin.qq.com/s?__biz=MzA1234567890&mid=2247484567&idx=1&sn=abcdef1234567890&chksm=900abcdef&scene=23&from=timeline&isappinstalled=0#wechat_redirect" class="test-link">
+            测试链接 2: 公众号文章链接
+            <div class="description">应该保留: __biz, mid, idx, sn；移除: chksm, scene, from, isappinstalled, #wechat_redirect</div>
+        </a>
+
+        <a href="https://shop.example.com/product?id=123&utm_source=wechat&utm_medium=social&utm_campaign=summer_sale&scene=1&from=timeline" class="test-link">
+            测试链接 3: 带 UTM 参数的链接
+            <div class="description">应该保留: id, utm_* 参数；移除: scene, from</div>
+        </a>
+    </div>
+
+    <div class="test-section">
+        <h2>🔄 重定向外壳测试</h2>
+        <div style="color: #666; margin-bottom: 10px;">
+            注意：以下链接会模拟重定向外壳，实际部署时会跳转到真实链接
+        </div>
+        
+        <a href="javascript:testRedirectShell('https://weixin110.qq.com/security/readtemplate?t=safety/page&url=https%3A%2F%2Fexample.com%2Farticle%3Fid%3D123%26price%3D99&scene=1&clicktime=1693456789')" class="test-link">
+            测试链接 4: weixin110 安全外壳
+            <div class="description">应该直接跳转到: https://example.com/article?id=123&price=99</div>
+        </a>
+
+        <a href="javascript:testRedirectShell('https://mp.weixin.qq.com/mp/redirect?url=https%3A%2F%2Fshop.example.com%2Fproduct%3Fid%3D456&from=timeline&scene=23')" class="test-link">
+            测试链接 5: 公众号重定向
+            <div class="description">应该直接跳转到: https://shop.example.com/product?id=456</div>
+        </a>
+    </div>
+
+    <div class="test-section">
+        <h2>🛡️ 参数保护测试</h2>
+        <a href="https://api.example.com/callback?token=abc123&session=xyz789&scene=1&from=timeline&sign=def456" class="test-link">
+            测试链接 6: 身份认证参数
+            <div class="description">应该保留: token, session, sign；移除: scene, from</div>
+        </a>
+
+        <a href="https://payment.example.com/pay?orderId=ORD123456&amount=99.00&currency=CNY&scene=1&mpshare=1" class="test-link">
+            测试链接 7: 业务参数
+            <div class="description">应该保留: orderId, amount, currency；移除: scene, mpshare</div>
+        </a>
+    </div>
+
+    <div class="test-section">
+        <h2>🔍 边界情况测试</h2>
+        <a href="https://example.com/search?q=%E5%BE%AE%E4%BF%A1&category=%E6%96%87%E7%AB%A0&scene=1&from=timeline#wechat_redirect" class="test-link">
+            测试链接 8: 特殊字符编码
+            <div class="description">应该保留中文参数的正确编码；移除: scene, from, #wechat_redirect</div>
+        </a>
+
+        <a href="https://example.com/page?id=123&scene=&from=timeline&clicktime=" class="test-link">
+            测试链接 9: 空参数值
+            <div class="description">应该保留: id；移除空值的追踪参数</div>
+        </a>
+
+        <a href="https://example.com/article?id=123&category=tech" class="test-link">
+            测试链接 10: 纯净链接
+            <div class="description">无追踪参数，应保持不变</div>
+        </a>
+    </div>
+
+    <div class="test-section">
+        <h2>🚫 负面测试（应保持不变）</h2>
+        <a href="https://sso.example.com/saml/acs?SAMLResponse=PHNhbWxwOlJlc3BvbnNl&RelayState=app_dashboard&scene=1" class="test-link">
+            测试链接 11: SAML 参数
+            <div class="description">应该保留: SAMLResponse, RelayState；移除: scene</div>
+        </a>
+
+        <a href="https://pay.bank.com/gateway?merchantId=12345&orderId=PAY_123&amount=1000&sign=HMAC_SIGNATURE&timestamp=1693456789&scene=1" class="test-link">
+            测试链接 12: 金融支付参数
+            <div class="description">应该保留所有金融相关参数；移除: scene</div>
+        </a>
+    </div>
+
+    <script>
+        // 显示当前 URL
+        function updateCurrentURL() {
+            document.getElementById('currentUrl').textContent = window.location.href;
+        }
+        
+        updateCurrentURL();
+        
+        // 监听 URL 变化
+        const originalPushState = history.pushState;
+        const originalReplaceState = history.replaceState;
+        
+        history.pushState = function() {
+            originalPushState.apply(history, arguments);
+            setTimeout(updateCurrentURL, 100);
+        };
+        
+        history.replaceState = function() {
+            originalReplaceState.apply(history, arguments);
+            setTimeout(updateCurrentURL, 100);
+        };
+        
+        window.addEventListener('popstate', updateCurrentURL);
+        window.addEventListener('hashchange', updateCurrentURL);
+        
+        // 模拟重定向外壳测试
+        function testRedirectShell(url) {
+            console.log('Testing redirect shell:', url);
+            // 使用 replaceState 模拟访问外壳页面
+            history.replaceState(null, '', url);
+            updateCurrentURL();
+            
+            // 延迟一下让内容脚本处理
+            setTimeout(() => {
+                console.log('After redirect shell processing:', window.location.href);
+                updateCurrentURL();
+            }, 500);
+        }
+        
+        // 添加链接点击监听
+        document.addEventListener('click', function(e) {
+            if (e.target.tagName === 'A' && e.target.href && !e.target.href.startsWith('javascript:')) {
+                e.preventDefault();
+                console.log('Clicking link:', e.target.href);
+                
+                // 使用 replaceState 模拟导航
+                history.replaceState(null, '', e.target.href);
+                updateCurrentURL();
+                
+                // 手动触发内容脚本处理（因为在测试环境中可能需要）
+                setTimeout(() => {
+                    console.log('After link processing:', window.location.href);
+                    updateCurrentURL();
+                }, 200);
+            }
+        });
+        
+        // 控制台输出测试信息
+        console.log('微信链接净化扩展测试页面已加载');
+        console.log('请观察点击链接后的 URL 变化');
+        console.log('如果扩展正常工作，您应该看到 [WeChat Clean] 开头的日志信息');
+        
+        // 每隔一秒更新一次 URL 显示，以防错过变化
+        setInterval(updateCurrentURL, 1000);
+    </script>
+</body>
+</html>

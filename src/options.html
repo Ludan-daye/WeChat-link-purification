@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>微信链接纯净化 - 设置</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+            background: #f5f5f5;
+        }
+        
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+            border-bottom: 2px solid #007acc;
+            padding-bottom: 10px;
+        }
+        
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            background: #fafafa;
+        }
+        
+        .section h3 {
+            margin-top: 0;
+            color: #555;
+            display: flex;
+            align-items: center;
+        }
+        
+        .section h3::before {
+            content: '⚙️';
+            margin-right: 8px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #333;
+        }
+        
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        
+        textarea {
+            height: 100px;
+            resize: vertical;
+            font-family: 'Monaco', 'Consolas', monospace;
+        }
+        
+        input[type="checkbox"] {
+            margin-right: 8px;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .help-text {
+            color: #666;
+            font-size: 13px;
+            margin-top: 5px;
+            line-height: 1.4;
+        }
+        
+        .buttons {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        button {
+            padding: 12px 24px;
+            margin: 0 10px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background-color 0.2s;
+        }
+        
+        .btn-primary {
+            background: #007acc;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #0056a3;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #545b62;
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #c82333;
+        }
+        
+        .version-info {
+            text-align: center;
+            color: #888;
+            font-size: 12px;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+        
+        .status-message {
+            padding: 10px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+            display: none;
+        }
+        
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .tag-input {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 5px;
+            min-height: 40px;
+            padding: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background: white;
+        }
+        
+        .tag {
+            background: #007acc;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .tag .remove {
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .tag-input input {
+            border: none;
+            outline: none;
+            flex: 1;
+            min-width: 100px;
+            padding: 5px;
+        }
+        
+        #fileInput {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 微信链接纯净化设置</h1>
+        
+        <div id="statusMessage" class="status-message"></div>
+        
+        <div class="section">
+            <h3>净化规则配置</h3>
+            
+            <div class="form-group">
+                <label for="customRemoveParams">自定义移除参数</label>
+                <div id="customRemoveParams" class="tag-input">
+                    <input type="text" placeholder="输入参数名后按回车添加..." />
+                </div>
+                <div class="help-text">
+                    添加您想要移除的自定义URL参数。默认已包含常见的微信追踪参数。
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <div class="checkbox-group">
+                    <input type="checkbox" id="stripWechatHash" />
+                    <label for="stripWechatHash">移除 #wechat_redirect 标识符</label>
+                </div>
+                <div class="help-text">
+                    自动清除微信分享链接中的 #wechat_redirect 哈希标识符。
+                </div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h3>域名过滤规则</h3>
+            
+            <div class="form-group">
+                <label for="whitelistHosts">白名单域名</label>
+                <div id="whitelistHosts" class="tag-input">
+                    <input type="text" placeholder="输入域名后按回车添加..." />
+                </div>
+                <div class="help-text">
+                    白名单中的域名将完全跳过净化处理。支持通配符，如：*.company.com
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="blacklistHosts">黑名单域名</label>
+                <div id="blacklistHosts" class="tag-input">
+                    <input type="text" placeholder="输入域名后按回车添加..." />
+                </div>
+                <div class="help-text">
+                    仅对黑名单中的域名进行净化处理（留空则对所有域名生效）。支持通配符。
+                </div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h3>高级设置</h3>
+            
+            <div class="form-group">
+                <div class="checkbox-group">
+                    <input type="checkbox" id="enableDebugMode" />
+                    <label for="enableDebugMode">启用调试模式</label>
+                </div>
+                <div class="help-text">
+                    在控制台输出详细的处理日志，便于问题诊断。
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <div class="checkbox-group">
+                    <input type="checkbox" id="processPageLinks" />
+                    <label for="processPageLinks">净化页面内链接</label>
+                </div>
+                <div class="help-text">
+                    自动净化页面中的链接元素（可能影响性能，谨慎启用）。
+                </div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h3>数据管理</h3>
+            
+            <div class="form-group">
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button type="button" class="btn-secondary" id="exportBtn">
+                        📤 导出设置
+                    </button>
+                    <button type="button" class="btn-secondary" id="importBtn">
+                        📥 导入设置
+                    </button>
+                    <button type="button" class="btn-danger" id="resetBtn">
+                        🔄 恢复默认
+                    </button>
+                </div>
+                <input type="file" id="fileInput" accept=".json" />
+                <div class="help-text">
+                    导出当前设置为JSON文件，或从备份文件中恢复设置。
+                </div>
+            </div>
+        </div>
+        
+        <div class="buttons">
+            <button type="button" class="btn-primary" id="saveBtn">
+                💾 保存设置
+            </button>
+            <button type="button" class="btn-secondary" id="cancelBtn">
+                ❌ 取消
+            </button>
+        </div>
+        
+        <div class="version-info">
+            <div>扩展版本: <span id="extensionVersion">0.3.0</span></div>
+            <div>规则库版本: <span id="rulesVersion">loading...</span></div>
+        </div>
+    </div>
+    
+    <script src="options.js"></script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+{
+  "version": "2025.08.29",
+  "lastUpdated": "2025-08-29",
+  "changelog": "初始版本：基础追踪参数移除规则",
+  "description": "微信链接净化默认规则库",
+  
+  "removeParams": [
+    "scene",
+    "clicktime", 
+    "enterid",
+    "ascene",
+    "chksm",
+    "exportkey",
+    "mpshare",
+    "wx_header",
+    "share",
+    "from",
+    "isappinstalled",
+    "wfr",
+    "weixin_share_redirect",
+    "platform",
+    "pass_ticket",
+    "forceh5",
+    "appinstall",
+    "key",
+    "uin",
+    "srcid",
+    "sharer_sharetime",
+    "sharer_shareid"
+  ],
+
+  "protectParams": [
+    "__biz",
+    "mid", 
+    "idx",
+    "sn",
+    "token",
+    "access_token",
+    "refresh_token",
+    "session",
+    "sessionid",
+    "auth",
+    "ticket",
+    "id",
+    "pid", 
+    "orderId",
+    "userId",
+    "page",
+    "limit",
+    "offset",
+    "sign",
+    "signature",
+    "hash",
+    "checksum",
+    "nonce",
+    "timestamp",
+    "SAMLResponse",
+    "SAMLRequest", 
+    "code",
+    "state",
+    "client_id",
+    "utm_source",
+    "utm_medium", 
+    "utm_campaign",
+    "utm_term",
+    "utm_content"
+  ],
+
+  "removeHashes": [
+    "#wechat_redirect"
+  ],
+
+  "wrappers": [
+    {
+      "hosts": ["weixin110.qq.com", "security.wechat.com"],
+      "paths": ["/security/readtemplate"],
+      "param": "url",
+      "description": "微信安全提醒页重定向"
+    },
+    {
+      "hosts": ["mp.weixin.qq.com"],
+      "paths": ["/mp/redirect", "/mp/waerrpage"],
+      "param": "url",
+      "description": "公众号重定向页面"
+    }
+  ],
+
+  "examples": [
+    {
+      "name": "普通微信分享链接",
+      "input": "https://example.com/article?id=123&scene=1&from=timeline#wechat_redirect",
+      "output": "https://example.com/article?id=123",
+      "description": "移除追踪参数和hash标识符"
+    },
+    {
+      "name": "公众号文章链接",
+      "input": "https://mp.weixin.qq.com/s?__biz=test&mid=123&idx=1&sn=abc&scene=23&from=timeline",
+      "output": "https://mp.weixin.qq.com/s?__biz=test&mid=123&idx=1&sn=abc",
+      "description": "保留必需参数，移除追踪参数"
+    },
+    {
+      "name": "重定向外壳链接",
+      "input": "https://weixin110.qq.com/security/readtemplate?url=https%3A%2F%2Fexample.com%2F&scene=1",
+      "output": "https://example.com/",
+      "description": "解包重定向外壳，直达真实链接"
+    }
+  ]
+}

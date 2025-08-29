@@ -1,0 +1,44 @@
+{
+  "manifest_version": 3,
+  "name": "微信链接纯净化",
+  "version": "0.4.0",
+  "description": "一个轻量级的浏览器扩展，专门用于清理微信分享链接中的追踪参数和重定向包装，让你的链接更简洁、更安全。",
+  
+  "permissions": [
+    "declarativeNetRequestWithHostAccess",
+    "storage",
+    "contextMenus",
+    "scripting",
+    "notifications",
+    "activeTab"
+  ],
+  
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  
+  "background": {
+    "service_worker": "background.js"
+  },
+  
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["constants.js", "utils.js", "content.js"],
+      "run_at": "document_start"
+    }
+  ],
+  
+  "action": {
+    "default_title": "微信链接纯净化"
+  },
+  
+  "options_page": "options.html",
+  
+  "web_accessible_resources": [
+    {
+      "resources": ["constants.js", "utils.js"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}
